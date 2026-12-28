@@ -58,7 +58,7 @@ function weeklyActual(entry,week){
   return finiteOrNull(actual?.appliedTotal ?? actual?.appliedStatTotal);
 }
 
-function boxTeam(side,teams,week){
+function boxTeam(side,teams,week,useLive){
   const players=rosterEntries(side).map(e=>{
     const p=playerObj(e);
     const pid=p.id ?? e.playerId ?? e?.playerPoolEntry?.id;
@@ -100,7 +100,7 @@ const liveScore=starterPoints.length
       (side?.teamId?`Team ${side.teamId}`:""),
     owner:teams[side?.teamId]?.owner||"",
     score:
-  finiteOrNull(side?.totalPoints) ??
+  (useLive ? finiteOrNull(side?.totalPointsLive) ?? finiteOrNull(side?.rosterForCurrentScoringPeriod?.appliedStatTotal) ?? liveScore : null) ?? finiteOrNull(side?.totalPoints) ??
   finiteOrNull(side?.rosterForCurrentScoringPeriod?.appliedStatTotal) ??
   liveScore,
     projectedScore:
@@ -234,13 +234,13 @@ export default async function handler(req,res){
         const away=boxTeam(
           game.away||{},
           teams,
-          selectedWeek
+          selectedWeek, selectedWeek===currentWeek && !["HOME","AWAY","TIE"].includes(game.winner)
         );
 
         const home=boxTeam(
           game.home||{},
           teams,
-          selectedWeek
+          selectedWeek, selectedWeek===currentWeek && !["HOME","AWAY","TIE"].includes(game.winner)
         );
 
         return {
