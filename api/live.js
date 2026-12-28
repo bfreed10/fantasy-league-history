@@ -128,7 +128,9 @@ const rawDraftPicks = Array.isArray(draftDetail.picks) ? draftDetail.picks : [];
     for(const game of data.schedule || []){
       const week=game.matchupPeriodId;
       const home=game.home||{}, away=game.away||{};
-      const item={id:game.id,week,homeTeamId:home.teamId,awayTeamId:away.teamId,homeTeam:teams[home.teamId]?.name||"",homeOwner:teams[home.teamId]?.owner||"",homeScore:home.totalPoints??null,awayTeam:teams[away.teamId]?.name||"",awayOwner:teams[away.teamId]?.owner||"",awayScore:away.totalPoints??null,winner:game.winner||"UNDECIDED",playoffTierType:game.playoffTierType||"NONE"};
+      const useLive=Number(season)===Number(LIVE_SEASON) && Number(week)===Number(currentWeek) && !["HOME","AWAY","TIE"].includes(game.winner);
+      const score=side=>(useLive ? side.totalPointsLive ?? side.rosterForCurrentScoringPeriod?.appliedStatTotal : null) ?? side.totalPoints ?? null;
+      const item={id:game.id,week,homeTeamId:home.teamId,awayTeamId:away.teamId,homeTeam:teams[home.teamId]?.name||"",homeOwner:teams[home.teamId]?.owner||"",homeScore:score(home),awayTeam:teams[away.teamId]?.name||"",awayOwner:teams[away.teamId]?.owner||"",awayScore:score(away),winner:game.winner||"UNDECIDED",playoffTierType:game.playoffTierType||"NONE"};
       if(week===currentWeek)matchups.push(item);
       if((season<Number(LIVE_SEASON)||week<currentWeek) && home.teamId!=null && away.teamId!=null && ["HOME","AWAY","TIE"].includes(item.winner) && item.homeScore!=null && item.awayScore!=null)completedMatchups.push(item);
     }

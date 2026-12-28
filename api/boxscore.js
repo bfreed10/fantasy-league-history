@@ -1,11 +1,11 @@
 const LEAGUE_ID = "1147670";
 
 const now = new Date();
-const LIVE_SEASON = String(
+const LIVE_SEASON = String(process.env.LIVE_SEASON || (
   now.getUTCMonth() >= 6
     ? now.getUTCFullYear()
     : now.getUTCFullYear() - 1
-);
+));
 
 const POSITIONS = {1:"QB",2:"RB",3:"WR",4:"TE",5:"K",16:"D/ST"};
 const SLOTS = {0:"QB",2:"RB",4:"WR",6:"TE",16:"D/ST",17:"K",20:"Bench",21:"IR",23:"Flex"};
@@ -234,13 +234,13 @@ export default async function handler(req,res){
         const away=boxTeam(
           game.away||{},
           teams,
-          selectedWeek, selectedWeek===currentWeek && !["HOME","AWAY","TIE"].includes(game.winner)
+          selectedWeek, Number(season)===Number(LIVE_SEASON) && selectedWeek===currentWeek && !["HOME","AWAY","TIE"].includes(game.winner)
         );
 
         const home=boxTeam(
           game.home||{},
           teams,
-          selectedWeek, selectedWeek===currentWeek && !["HOME","AWAY","TIE"].includes(game.winner)
+          selectedWeek, Number(season)===Number(LIVE_SEASON) && selectedWeek===currentWeek && !["HOME","AWAY","TIE"].includes(game.winner)
         );
 
         return {
