@@ -1,4 +1,5 @@
 let liveSelectedWeek=null;
+let liveFollowCurrent=true;
 let liveOpenMatchupId=null;
 
 (()=>{
@@ -85,7 +86,7 @@ async function refreshLive(){
   try{
     const [liveResponse,boxResponse]=await Promise.all([
       fetch('/api/live'),
-      fetch(`/api/boxscore${liveSelectedWeek?`?week=${encodeURIComponent(liveSelectedWeek)}`:''}`)
+      fetch(`/api/boxscore${!liveFollowCurrent&&liveSelectedWeek?`?week=${encodeURIComponent(liveSelectedWeek)}`:''}`)
     ]);
     const d=await liveResponse.json();
     const b=await boxResponse.json();
@@ -148,6 +149,7 @@ setHeader(
 
     $('#liveWeekPick')?.addEventListener('change',async e=>{
       liveSelectedWeek=Number(e.target.value)||Number(b.currentWeek||d.currentWeek)||1;
+      liveFollowCurrent=liveSelectedWeek===Number(b.currentWeek||d.currentWeek||1);
       liveOpenMatchupId=null;
       await refreshLive();
     });
